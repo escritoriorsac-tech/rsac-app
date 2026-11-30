@@ -139,6 +139,7 @@ const STATUS_COLORS = {
   "Ativo": { bg: "#EAF3DE", text: "#27500A" },
   "Suspenso": { bg: "#FAEEDA", text: "#633806" },
   "Encerrado": { bg: "#F1EFE8", text: "#444441" },
+  "Arquivado": { bg: "#E7ECF1", text: "#0E2841" },
 };
 
 // Paleta rotativa para tipos de consultoria criados pelo usuário — sempre dessaturada,
@@ -154,7 +155,7 @@ const CASE_TYPE_PALETTE = [
 
 // camelCase (JS) <-> snake_case (Postgres)
 const toClient = (r) => ({ id: r.id, name: r.name, type: r.type, email: r.email, phone: r.phone, cpfCnpj: r.cpf_cnpj, rg: r.rg, newsletterOptIn: r.newsletter_opt_in, contactType: r.contact_type || "Cliente", address: r.address, accessCode: r.access_code, nacionalidade: r.nacionalidade, estadoCivil: r.estado_civil, profissao: r.profissao, orgaoExpedidorRg: r.orgao_expedidor_rg, representanteLegal: r.representante_legal });
-const toCase = (r) => ({ id: r.id, title: r.title, clientId: r.client_id, number: r.number, area: r.area, status: r.status, caseType: r.case_type || "Judicial", tribunal: r.tribunal, comarca: r.comarca, instancia: r.instancia, vara: r.vara, tribunalLink: r.tribunal_link, judgeId: r.judge_id, balcaoVirtualLink: r.balcao_virtual_link, valorCausa: r.valor_causa, honorariosContratuais: r.honorarios_contratuais, honorariosTipo: r.honorarios_tipo || "fixo", condenacaoResultado: r.condenacao_resultado, honorariosSucumbencia: r.honorarios_sucumbencia });
+const toCase = (r) => ({ id: r.id, title: r.title, clientId: r.client_id, number: r.number, area: r.area, status: r.status, caseType: r.case_type || "Judicial", tribunal: r.tribunal, comarca: r.comarca, instancia: r.instancia, vara: r.vara, tribunalLink: r.tribunal_link, judgeId: r.judge_id, balcaoVirtualLink: r.balcao_virtual_link, valorCausa: r.valor_causa, honorariosContratuais: r.honorarios_contratuais, honorariosTipo: r.honorarios_tipo || "fixo", condenacaoResultado: r.condenacao_resultado, honorariosSucumbencia: r.honorarios_sucumbencia, archivedAt: r.archived_at, archiveReason: r.archive_reason });
 const toTask = (r) => ({ id: r.id, title: r.title, dueDate: r.due_date, done: r.done, caseId: r.case_id, notes: r.notes, completedAt: r.completed_at, isStallAlert: r.is_stall_alert, alertType: r.alert_type, financeId: r.finance_id, recurrenceGroup: r.recurrence_group, sourceNoteId: r.source_note_id, time: r.time, location: r.location, googleSynced: r.google_synced || false });
 const toAppt = (r) => ({ id: r.id, title: r.title, date: r.date, time: r.time, location: r.location, googleSynced: r.google_synced || false });
 const toFinance = (r) => ({ id: r.id, description: r.description, amount: r.amount, type: r.type, date: r.date, clientId: r.client_id, caseId: r.case_id, bankAccount: r.bank_account, paid: r.paid !== false, recurrenceGroup: r.recurrence_group, settledAt: r.settled_at });
@@ -223,7 +224,7 @@ async function loadAll() {
 
 function toPayload(key, row) {
   if (key === "clients") return { name: row.name, type: row.type, email: row.email, phone: row.phone, cpf_cnpj: row.cpfCnpj || null, rg: row.rg || null, newsletter_opt_in: row.newsletterOptIn !== undefined ? row.newsletterOptIn : true, contact_type: row.contactType || "Cliente", address: row.address || null, nacionalidade: row.nacionalidade || null, estado_civil: row.estadoCivil || null, profissao: row.profissao || null, orgao_expedidor_rg: row.orgaoExpedidorRg || null, representante_legal: row.representanteLegal || null };
-  if (key === "cases") return { title: row.title, client_id: row.clientId || null, number: row.number, area: row.area, status: row.status, case_type: row.caseType || "Judicial", tribunal: row.tribunal || null, comarca: row.comarca || null, instancia: row.instancia || null, vara: row.vara || null, tribunal_link: row.tribunalLink || null, judge_id: row.judgeId || null, balcao_virtual_link: row.balcaoVirtualLink || null, valor_causa: row.valorCausa || null, honorarios_contratuais: row.honorariosContratuais || null, honorarios_tipo: row.honorariosTipo || "fixo", condenacao_resultado: row.condenacaoResultado || null, honorarios_sucumbencia: row.honorariosSucumbencia || null };
+  if (key === "cases") return { title: row.title, client_id: row.clientId || null, number: row.number, area: row.area, status: row.status, case_type: row.caseType || "Judicial", tribunal: row.tribunal || null, comarca: row.comarca || null, instancia: row.instancia || null, vara: row.vara || null, tribunal_link: row.tribunalLink || null, judge_id: row.judgeId || null, balcao_virtual_link: row.balcaoVirtualLink || null, valor_causa: row.valorCausa || null, honorarios_contratuais: row.honorariosContratuais || null, honorarios_tipo: row.honorariosTipo || "fixo", condenacao_resultado: row.condenacaoResultado || null, honorarios_sucumbencia: row.honorariosSucumbencia || null, archived_at: row.status === "Arquivado" ? (row.archivedAt || todayISO()) : null, archive_reason: row.status === "Arquivado" ? (row.archiveReason || null) : null };
   if (key === "tasks") return { title: row.title, due_date: row.dueDate || null, done: row.done || false, case_id: row.caseId || null, notes: row.notes || null, completed_at: row.completedAt || null, recurrence_group: row.recurrenceGroup || null, source_note_id: row.sourceNoteId || null, time: row.time || null, location: row.location || null, google_synced: row.googleSynced || false };
   if (key === "appts") return { title: row.title, date: row.date, time: row.time, location: row.location, google_synced: row.googleSynced || false };
   if (key === "finance") return { description: row.description, amount: row.amount, type: row.type, date: row.date, client_id: row.clientId || null, case_id: row.caseId || null, bank_account: row.bankAccount || null, paid: !!row.settledAt, settled_at: row.settledAt || null, recurrence_group: row.recurrenceGroup || null };
@@ -968,7 +969,7 @@ function FormLayer({ modal, onClose, clients, cases, editing, prefill, taskCaseI
 
   if (modal === "case") {
     const [title, setTitle] = useState(editing?.title || ""); const [clientId, setClientId] = useState(editing?.clientId || clients[0]?.id || "");
-    const [number, setNumber] = useState(editing?.number || ""); const [area, setArea] = useState(editing?.area || ""); const [status, setStatus] = useState(editing?.status || "Ativo");
+    const [number, setNumber] = useState(editing?.number || ""); const [area, setArea] = useState(editing?.area || ""); const [status, setStatus] = useState(editing?.status || "Ativo"); const [archiveReason, setArchiveReason] = useState(editing?.archiveReason || "");
     const [caseType, setCaseType] = useState(editing?.caseType || "Judicial");
     const [tribunal, setTribunal] = useState(editing?.tribunal || ""); const [comarca, setComarca] = useState(editing?.comarca || "");
     const [instancia, setInstancia] = useState(editing?.instancia || ""); const [vara, setVara] = useState(editing?.vara || "");
@@ -1042,11 +1043,12 @@ function FormLayer({ modal, onClose, clients, cases, editing, prefill, taskCaseI
           <Field label="Número do processo (opcional)"><input style={inputStyle} value={number} onChange={(e) => setNumber(e.target.value)} /></Field>
         )}
         <Field label="Área"><input style={inputStyle} value={area} onChange={(e) => setArea(e.target.value)} placeholder="Tributário, empresarial…" /></Field>
-        <Field label="Status"><select style={inputStyle} value={status} onChange={(e) => setStatus(e.target.value)}><option>Ativo</option><option>Suspenso</option><option>Encerrado</option></select></Field>
+        <Field label="Status"><select style={inputStyle} value={status} onChange={(e) => setStatus(e.target.value)}><option>Ativo</option><option>Suspenso</option><option>Encerrado</option><option>Arquivado</option></select></Field>
+        {status === "Arquivado" && <Field label="Motivo do arquivamento (opcional)"><input style={inputStyle} value={archiveReason} onChange={(e) => setArchiveReason(e.target.value)} placeholder="Ex.: trânsito em julgado, acordo cumprido, contrato encerrado…" /></Field>}
         {error && <div style={{ color: "#993D1D", fontSize: 12.5, marginBottom: 10 }}>{error}</div>}
         <SubmitRow onClose={onClose} onSubmit={() => {
           if (!title.trim()) { setError("Informe o título do caso."); return; }
-          const values = { title: title.trim(), clientId, number, area, status, caseType, tribunal, comarca, instancia, vara, tribunalLink, judgeId, balcaoVirtualLink, valorCausa: valorCausa ? Number(valorCausa) : null, honorariosContratuais: honorariosContratuais ? Number(honorariosContratuais) : null, honorariosTipo, condenacaoResultado: condenacaoResultado ? Number(condenacaoResultado) : null, honorariosSucumbencia: honorariosSucumbencia ? Number(honorariosSucumbencia) : null };
+          const values = { title: title.trim(), clientId, number, area, status, archivedAt: editing?.archivedAt || null, archiveReason, caseType, tribunal, comarca, instancia, vara, tribunalLink, judgeId, balcaoVirtualLink, valorCausa: valorCausa ? Number(valorCausa) : null, honorariosContratuais: honorariosContratuais ? Number(honorariosContratuais) : null, honorariosTipo, condenacaoResultado: condenacaoResultado ? Number(condenacaoResultado) : null, honorariosSucumbencia: honorariosSucumbencia ? Number(honorariosSucumbencia) : null };
           if (editing) onEditCase(editing.id, values); else onAddCase(values);
         }} />
       </Modal>
@@ -1071,7 +1073,7 @@ function FormLayer({ modal, onClose, clients, cases, editing, prefill, taskCaseI
         <Field label="Casos vinculados (opcional)">
           <div style={{ border: "1px solid #E3E0D6", borderRadius: 6, padding: "8px 10px", maxHeight: 140, overflowY: "auto" }}>
             {cases.length === 0 && <div style={{ fontSize: 12.5, color: MUTED }}>Nenhum caso cadastrado ainda.</div>}
-            {cases.map((c) => (
+            {cases.filter((c) => c.status !== "Arquivado" || caseIds.includes(c.id)).map((c) => (
               <label key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0", fontSize: 13 }}>
                 <input type="checkbox" checked={caseIds.includes(c.id)} onChange={() => setCaseIds((prev) => prev.includes(c.id) ? prev.filter((x) => x !== c.id) : [...prev, c.id])} style={{ accentColor: GOLD }} />
                 {c.title} {c.number ? `· ${c.number}` : ""}{c.tribunal ? ` · ${c.tribunal}` : ""}
@@ -1160,7 +1162,7 @@ function FormLayer({ modal, onClose, clients, cases, editing, prefill, taskCaseI
           <Field label="Caso vinculado (opcional)">
             <select style={inputStyle} value={caseId} onChange={(e) => setCaseId(e.target.value)}>
               <option value="">— Sem caso vinculado —</option>
-              {cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+              {cases.filter((c) => c.status !== "Arquivado" || c.id === caseId).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
           </Field>
         )}
@@ -1226,7 +1228,7 @@ function FormLayer({ modal, onClose, clients, cases, editing, prefill, taskCaseI
         <Field label="Vencimento"><input type="date" style={inputStyle} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label="Forma de pagamento (opcional)"><input style={inputStyle} value={bankAccount} onChange={(e) => setBankAccount(e.target.value)} placeholder="Ex: PIX - BTG, Boleto Escritório" /></Field>
         <Field label="Cliente (opcional)"><select style={inputStyle} value={clientId} onChange={(e) => setClientId(e.target.value)}><option value="">—</option>{sortByName(clients).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label="Caso vinculado (opcional)"><select style={inputStyle} value={caseId} onChange={(e) => setCaseId(e.target.value)}><option value="">—</option>{cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></Field>
+        <Field label="Caso vinculado (opcional)"><select style={inputStyle} value={caseId} onChange={(e) => setCaseId(e.target.value)}><option value="">—</option>{cases.filter((c) => c.status !== "Arquivado" || c.id === caseId).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></Field>
         <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: settled ? 10 : 14, fontSize: 13, color: INK }}>
           <input type="checkbox" checked={settled} onChange={(e) => setSettled(e.target.checked)} style={{ width: 15, height: 15, accentColor: GOLD }} />
           {type === "Despesa" ? "Já foi pago" : "Já foi recebido"}
@@ -1874,6 +1876,23 @@ function MobileMoreSheet({ role, onNavigate, onClose, userEmail, onSignOut }) {
 }
 
 function MobileCasosScreen({ cases, tasks, search, onSearchChange, onOpenCase }) {
+  const NAV_GROUPS = [
+    { group: "Trabalho", items: [
+      { id: "dashboard", label: "Painel" },
+      { id: "cases", label: "Processos", badge: activeCases ? String(activeCases) : "" },
+      { id: "deadlines", label: "Prazos", badge: (dashOverdue.length + dashToday.length) ? String(dashOverdue.length + dashToday.length) : "", alert: true },
+      { id: "calendar", label: "Agenda" },
+      { id: "tasks", label: "Tarefas" },
+    ] },
+    { group: "Clientes", items: [
+      { id: "clients", label: "Contatos" },
+      { id: "intake", label: "Cadastros pendentes" },
+    ] },
+    ...(isAdmin ? [
+      { group: "Gestão", items: [{ id: "finance", label: "Financeiro" }, { id: "contracts", label: "Contratos" }, { id: "quotes", label: "Orçamentos" }] },
+      { group: "Administração", items: [{ id: "newsletter", label: "Newsletter" }, { id: "team", label: "Equipe" }] },
+    ] : []),
+  ];
   const activeCasesList = cases
     .filter((c) => c.status === "Ativo")
     .map((c) => ({ ...c, deadline: caseDeadlineInfo(c, tasks) }))
@@ -2351,7 +2370,7 @@ function MobileTasksScreen({ tasks, cases, onToggle, onDelete, onEdit, onOpenCas
 
 function CaseWorkspace({
   item, client, clients, events, tasks, notes, documents, precedents, finance,
-  onEdit, onDelete, onOpenClient, onOpenJudge,
+  onEdit, onDelete, onOpenClient, onOpenJudge, onToggleArchive,
   onAddEvent, onDeleteEvent, onToggleTask, onDeleteTask, onAddTask, onEditTask,
   onAddNote, onDeleteNote, onAddDoc, onDeleteDoc, onAddExpense, onAddPayment, onDeleteFinance,
   caseTypes, caseTypesCatalog, onAddCaseType, onRemoveCaseType,
@@ -2416,11 +2435,20 @@ function CaseWorkspace({
         </div>
         <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <button onClick={onEdit} style={{ background: "#fff", border: "1px solid #E3E0D6", color: SIDEBAR_NAVY, fontSize: 13, fontWeight: 600, padding: "10px 14px", borderRadius: 6, cursor: "pointer" }}>Editar</button>
+          {onToggleArchive && (
+            <button onClick={onToggleArchive} style={{ background: "#fff", border: "1px solid #E3E0D6", color: TEXT_SECONDARY, fontSize: 13, fontWeight: 600, padding: "10px 14px", borderRadius: 6, cursor: "pointer" }}>{item.status === "Arquivado" ? "Reativar" : "Arquivar"}</button>
+          )}
           {addAction && (
             <button onClick={addAction} style={{ background: SIDEBAR_NAVY, color: "#f5efe4", border: "none", fontSize: 14, fontWeight: 600, padding: "11px 18px", borderRadius: 6, cursor: "pointer", whiteSpace: "nowrap" }}>{addLabel}</button>
           )}
         </div>
       </div>
+
+      {item.status === "Arquivado" && (
+        <div style={{ background: "#E7ECF1", border: "1px solid #D2DAE2", borderRadius: 8, padding: "12px 16px", marginBottom: 18, fontSize: 13.5, color: SIDEBAR_NAVY }}>
+          <b>Caso arquivado</b>{item.archivedAt ? ` em ${fmtDate(item.archivedAt)}` : ""}{item.archiveReason ? ` — ${item.archiveReason}` : ""}. O histórico completo continua disponível; use “Reativar” para voltar a trabalhar neste caso.
+        </div>
+      )}
 
       <div style={{ display: "flex", gap: 26, borderBottom: `1px solid ${DIVIDER}`, marginBottom: 20 }}>
         {TABS.map((t) => {
@@ -4639,10 +4667,20 @@ function ClientPortalView({ data, onExit }) {
   );
 }
 
+const A = { navy: "#0E2841", gold: "#A9843F", ink: "#14202B", muted: "#56636F", line: "#D9DFE3", hair: "#E8ECEE", bg: "#F3F5F6", alert: "#993D1D", serif: "Newsreader, Georgia, serif", sans: "Inter, system-ui, Arial, sans-serif" };
+const A_FONTS = `@font-face{font-family:"Newsreader";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/newsreader-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/newsreader-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/newsreader-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/inter-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/inter-latin-600-normal.woff2") format("woff2")}`;
+
 function RSACApp({ onBackToSite }) {
   const [session, setSession] = useState(undefined);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("dashboard");
+  const [topSearch, setTopSearch] = useState("");
+  const [casesView, setCasesView] = useState("ativos");
   const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 900);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [mobileTaskFilter, setMobileTaskFilter] = useState("abertas");
@@ -4906,6 +4944,17 @@ function RSACApp({ onBackToSite }) {
     }
   }, []);
 
+  const toggleArchiveCase = async (c) => {
+    const archiving = c.status !== "Arquivado";
+    if (archiving) {
+      const reason = window.prompt("Motivo do arquivamento (opcional):", c.archiveReason || "");
+      if (reason === null) return;
+      await editCaseRow(c.id, { ...c, status: "Arquivado", archivedAt: todayISO(), archiveReason: reason.trim() });
+    } else {
+      await editCaseRow(c.id, { ...c, status: "Ativo", archivedAt: null, archiveReason: null });
+    }
+  };
+
   const editTaskRow = useCallback(async (id, values) => {
     const updated = await editRow("tasks", id, values);
     if (updated) setTasks((prev) => prev.map((t) => t.id === id ? updated : t));
@@ -4979,6 +5028,22 @@ function RSACApp({ onBackToSite }) {
   const recentCases = [...cases].slice(-6).reverse();
   const receitas = finance.filter((f) => f.type === "Receita").reduce((s, f) => s + Number(f.amount || 0), 0);
   const despesas = finance.filter((f) => f.type === "Despesa").reduce((s, f) => s + Number(f.amount || 0), 0);
+
+  const _today = todayISO();
+  const archivedIds = new Set(cases.filter((c) => c.status === "Arquivado").map((c) => c.id));
+  const openWithDue = tasks.filter((t) => !t.done && t.dueDate && !archivedIds.has(t.caseId));
+  const dashOverdue = openWithDue.filter((t) => t.dueDate < _today).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const dashToday = openWithDue.filter((t) => t.dueDate === _today);
+  const dashWeek = openWithDue.filter((t) => { const d = daysUntil(t.dueDate); return d !== null && d >= 1 && d <= 7; }).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const receberTotal = finance.filter((f) => f.type === "Receita" && f.paid === false).reduce((sum, f) => sum + Number(f.amount || 0), 0);
+  const recentEvents = [...events].filter((e) => e.date).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const hourNow = new Date().getHours();
+  const greeting = hourNow < 12 ? "Bom dia" : hourNow < 18 ? "Boa tarde" : "Boa noite";
+  const MONTHS_ABBR = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const dayOf = (iso) => iso.slice(8, 10);
+  const monthOf = (iso) => MONTHS_ABBR[Number(iso.slice(5, 7)) - 1];
+  const dueLabel = (iso) => { const d = daysUntil(iso); if (d === 0) return "hoje"; if (d < 0) return `venceu ${iso.slice(8, 10)}/${iso.slice(5, 7)}`; return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`; };
+  const caseTitleOf = (id) => cases.find((c) => c.id === id)?.title || "";
 
   const isAdmin = role === "admin";
   const NAV = [
@@ -5184,7 +5249,7 @@ function RSACApp({ onBackToSite }) {
             )}
             {mobileTab === "deadlines" && (
               <div style={{ padding: "16px 18px 100px" }}>
-                <DeadlinesTab tasks={tasks} cases={cases} clients={clients}
+                <DeadlinesTab tasks={tasks.filter((t) => !t.caseId || cases.find((c) => c.id === t.caseId)?.status !== "Arquivado")} cases={cases} clients={clients}
                   onToggle={toggleTask} onDeleteTask={(id) => removeRow("tasks", id)}
                   onEditTask={(t) => { setEditingTask(t); setFolderCaseId(t.caseId); setModal("task"); }}
                   onOpenCase={openCase}
@@ -5235,87 +5300,57 @@ function RSACApp({ onBackToSite }) {
 
   return (
     <div style={{ display: "flex", minHeight: 560, background: CREAM, fontFamily: "Arial, sans-serif", borderRadius: 10, overflow: "hidden", border: "1px solid #EAE7DC" }}>
-      <div style={{ width: 268, background: SIDEBAR_NAVY, padding: "26px 16px 20px", display: "flex", flexDirection: "column", gap: 22, flexShrink: 0 }}>
-        <div style={{ textAlign: "center", padding: "0 8px 16px", borderBottom: "1px solid rgba(232,226,213,0.16)" }}>
-          <Logo dark />
+      <style>{A_FONTS}</style>
+      <div style={{ width: 248, background: "#FFFFFF", borderRight: `1px solid ${A.line}`, padding: "26px 18px 20px", display: "flex", flexDirection: "column", flexShrink: 0, fontFamily: A.sans }}>
+        <div style={{ padding: "0 10px 22px", borderBottom: `1px solid ${A.line}`, marginBottom: 6 }}>
+          <div style={{ fontFamily: A.serif, fontSize: 30, letterSpacing: "0.14em", fontWeight: 500, color: A.navy }}>RSAC</div>
+          <div style={{ fontSize: 10, letterSpacing: "0.16em", textTransform: "uppercase", color: A.muted, marginTop: 2 }}>Rodrigo Santos Advocacia</div>
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {NAV.map((n) => {
-            const active = !activeCaseId && tab === n.id;
-            const hovered = hoveredNavId === n.id && !active;
-            const Icon = n.icon;
-            return (
-              <button key={n.id} onClick={() => goToTab(n.id)}
-                onMouseEnter={() => setHoveredNavId(n.id)} onMouseLeave={() => setHoveredNavId(null)}
-                style={{
-                display: "flex", alignItems: "center", gap: 12, padding: active ? "10px 12px 10px 9px" : "10px 12px",
-                borderRadius: 6, fontSize: 15, background: active ? NAV_ACTIVE_BG : hovered ? NAV_HOVER_BG : "transparent",
-                borderLeft: active ? `3px solid ${GOLD_ACCENT}` : "none", border: "none",
-                color: active || hovered ? "#f5efe4" : NAV_TEXT_SECONDARY, fontWeight: active ? 600 : 400,
-                cursor: "pointer", textAlign: "left", fontFamily: "inherit", transition: "background 120ms ease, color 120ms ease",
-              }}>
-                <Icon size={17} color={active ? GOLD_ACCENT : "rgba(240,234,221,0.7)"} />
-                {n.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 12px 6px" }}>
-            <span style={{ fontSize: 10, letterSpacing: 1.5, fontWeight: 600, color: "rgba(240,234,221,0.45)" }}>CASOS ATIVOS</span>
-            <button onClick={() => { setEditingCase(null); setModal("case"); }} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(240,234,221,0.5)", fontSize: 15, padding: 0 }}>+</button>
-          </div>
-          {activeCasesList.length === 0 && (
-            <div style={{ padding: "6px 12px", fontSize: 12, color: "rgba(240,234,221,0.4)" }}>Nenhum caso ativo.</div>
-          )}
-          {activeCasesList.map((c) => {
-            const active = activeCaseId === c.id;
-            const hovered = hoveredCaseItemId === c.id && !active;
-            const statusColorOnNavy = c.deadline.status === "overdue" || c.deadline.status === "today" ? ALERT_ON_NAVY
-              : c.deadline.status === "upcoming" ? GOLD_ACCENT : "rgba(240,234,221,0.45)";
-            return (
-              <div key={c.id} onClick={() => openCase(c.id)} title={c.title}
-                onMouseEnter={() => setHoveredCaseItemId(c.id)} onMouseLeave={() => setHoveredCaseItemId(null)}
-                style={{
-                padding: "10px 12px", borderRadius: 6, cursor: "pointer",
-                background: active ? NAV_ACTIVE_BG : hovered ? NAV_HOVER_BG : "transparent",
-                borderLeft: active ? `3px solid ${GOLD_ACCENT}` : "3px solid transparent",
-                transition: "background 120ms ease",
-              }}>
-                <div style={{
-                  fontSize: 14, lineHeight: 1.35, color: active ? "#f5efe4" : "rgba(240,234,221,0.8)", fontWeight: active ? 600 : 400,
-                  display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
-                }}>{c.title}</div>
-                <div style={{ fontSize: 11, marginTop: 4, color: statusColorOnNavy }}>{c.deadline.label}</div>
-              </div>
-            );
-          })}
-          <button onClick={() => goToTab("cases")} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(240,234,221,0.5)", fontSize: 12, textAlign: "left", padding: "8px 12px 0" }}>Ver todos os casos →</button>
-        </div>
-
-        <div style={{ paddingTop: 18, borderTop: "1px solid rgba(232,226,213,0.16)" }}>
-          {showMoreNav && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 10 }}>
-              {SECONDARY_NAV.map((n) => (
-                <button key={n.id} onClick={() => { goToTab(n.id); setShowMoreNav(false); }} style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", color: "rgba(240,234,221,0.7)", fontSize: 13, cursor: "pointer", padding: "6px 4px", textAlign: "left", fontFamily: "inherit" }}>
-                  <n.icon size={14} /> {n.label}
-                </button>
-              ))}
+        <nav aria-label="Principal" style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minHeight: 0, overflowY: "auto" }}>
+          {NAV_GROUPS.map((g) => (
+            <div key={g.group}>
+              <div style={{ fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: A.gold, fontWeight: 600, padding: "16px 10px 6px" }}>{g.group}</div>
+              {g.items.map((n) => {
+                const active = n.id === "cases" ? (!!activeCaseId || tab === "cases") : (!activeCaseId && tab === n.id);
+                const hovered = hoveredNavId === n.id && !active;
+                return (
+                  <button key={n.id} onClick={() => goToTab(n.id)}
+                    onMouseEnter={() => setHoveredNavId(n.id)} onMouseLeave={() => setHoveredNavId(null)}
+                    style={{
+                      display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", boxSizing: "border-box",
+                      padding: "9px 10px", borderRadius: 3, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 14, textAlign: "left",
+                      color: active ? A.navy : A.muted, fontWeight: active ? 600 : 400,
+                      background: active ? "#EEF1F3" : hovered ? "#F6F8F9" : "transparent", transition: "background 120ms ease",
+                    }}>
+                    <span>{n.label}</span>
+                    {n.badge ? <span style={{ fontSize: 11, fontWeight: 600, color: n.alert ? A.alert : A.gold }}>{n.badge}</span> : null}
+                  </button>
+                );
+              })}
             </div>
-          )}
-          <button onClick={() => setShowMoreNav((v) => !v)} style={{ background: "none", border: "none", color: "rgba(240,234,221,0.5)", fontSize: 12, cursor: "pointer", padding: 0, marginBottom: 10 }}>
-            {showMoreNav ? "Menos opções ▲" : "Mais opções ▾"}
-          </button>
-          <div style={{ fontSize: 12, color: "rgba(240,234,221,0.5)", marginBottom: 10 }}>{session.user?.email}</div>
-          <button onClick={() => supabase.auth.signOut()} style={{ display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", color: "rgba(240,234,221,0.7)", fontSize: 12.5, cursor: "pointer", padding: 0 }}>
-            <LogOut size={14} /> Sair
-          </button>
+          ))}
+        </nav>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "14px 10px 0", borderTop: `1px solid ${A.line}`, marginTop: 14 }}>
+          <div style={{ width: 34, height: 34, borderRadius: "50%", background: A.navy, color: "#F1F3F4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{(session.user?.email || "RS").slice(0, 2).toUpperCase()}</div>
+          <div style={{ lineHeight: 1.25, minWidth: 0, flex: 1 }}>
+            <div style={{ fontSize: 12, color: A.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{session.user?.email}</div>
+            <button onClick={() => supabase.auth.signOut()} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: A.muted, fontSize: 12, cursor: "pointer", padding: 0, marginTop: 2, fontFamily: "inherit" }}>
+              <LogOut size={12} /> Sair
+            </button>
+          </div>
         </div>
       </div>
 
-      <div style={{ flex: 1, padding: "28px 32px", overflowY: "auto", background: CONTENT_BG }}>
+      <div style={{ flex: 1, minWidth: 0, padding: "26px 40px 48px", overflowY: "auto", background: A.bg, fontFamily: A.sans }}>
+        <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 28, flexWrap: "wrap" }}>
+          <label style={{ flex: "1 1 320px", display: "flex", gap: 10, alignItems: "center", background: "#fff", border: `1px solid ${A.line}`, borderRadius: 3, padding: "10px 14px", color: A.muted }}>
+            <Search size={16} />
+            <input aria-label="Buscar" placeholder="Buscar processo (Enter)" value={topSearch} onChange={(e) => setTopSearch(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && topSearch.trim()) { const q = topSearch; goToTab("cases"); setSearch(q); setTopSearch(""); } }}
+              style={{ border: 0, outline: 0, background: "transparent", font: "inherit", fontSize: 14, flex: 1, color: A.ink }} />
+          </label>
+          <button onClick={() => { setEditingCase(null); setModal("case"); }} style={{ background: A.navy, color: "#F1F3F4", padding: "11px 20px", borderRadius: 2, fontWeight: 600, fontSize: 13.5, border: "none", cursor: "pointer", fontFamily: "inherit" }}>+ Novo processo</button>
+        </div>
         {activeCaseId ? (
           (() => {
             const wsCase = cases.find((c) => c.id === activeCaseId);
@@ -5325,6 +5360,7 @@ function RSACApp({ onBackToSite }) {
                 events={events} tasks={tasks} notes={notes} documents={documents} precedents={precedents} finance={finance}
                 onEdit={() => { setEditingCase(wsCase); setModal("case"); }}
                 onDelete={() => { removeRow("cases", wsCase.id); setActiveCaseId(null); }}
+                onToggleArchive={() => toggleArchiveCase(wsCase)}
                 onOpenClient={(c) => { setActiveCaseId(null); setTab("clients"); setViewClient(c); }}
                 onOpenJudge={(j) => { setActiveCaseId(null); setTab("clients"); setViewClient(j); }}
                 onAddEvent={() => { setFolderCaseId(wsCase.id); setModal("event"); }}
@@ -5355,40 +5391,80 @@ function RSACApp({ onBackToSite }) {
         <>
         {tab === "dashboard" && (
           <>
-            <h1 style={{ fontFamily: "Georgia, serif", color: NAVY, fontSize: 24, margin: "0 0 4px" }}>Painel</h1>
-            <p style={{ color: MUTED, fontSize: 13.5, margin: "0 0 20px" }}>Visão geral do escritório.</p>
-            <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 24 }}>
-              <StatCard icon={Users} label="Contatos" value={clients.length} />
-              <StatCard icon={Briefcase} label="Casos ativos" value={activeCases} />
-              <StatCard icon={CheckSquare} label="Tarefas em aberto" value={openTasks} />
-              <StatCard icon={CalendarIcon} label="Compromissos" value={tasks.filter((t) => t.time).length} />
+            <div style={{ marginBottom: 26 }}>
+              <div style={{ fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: A.gold, fontWeight: 600 }}>{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div>
+              <h1 style={{ fontFamily: A.serif, fontWeight: 500, fontSize: 40, lineHeight: 1.1, margin: "8px 0 0", letterSpacing: "-0.01em", color: A.ink }}>{greeting}{isAdmin ? ", Rodrigo" : ""}.</h1>
+              <p style={{ margin: "8px 0 0", color: A.muted, fontSize: 15 }}>
+                {dashToday.length + dashOverdue.length === 0 ? "Nenhum prazo para hoje." : `Você tem ${dashToday.length} prazo${dashToday.length === 1 ? "" : "s"} hoje${dashOverdue.length ? ` e ${dashOverdue.length} atrasado${dashOverdue.length === 1 ? "" : "s"}` : ""}.`}
+                {upcomingAppts.length ? ` Próximo compromisso: ${upcomingAppts[0].title}.` : ""}
+              </p>
             </div>
-            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-              <div style={{ flex: "2 1 320px", background: "#fff", border: "1px solid #EAE7DC", borderRadius: 10, padding: 20 }}>
-                <h3 style={{ fontFamily: "Georgia, serif", fontSize: 15, color: NAVY, margin: "0 0 14px" }}>Casos recentes</h3>
-                {recentCases.length === 0 && <p style={{ fontSize: 13, color: MUTED }}>Nenhum caso cadastrado ainda.</p>}
-                {recentCases.map((c) => (
-                  <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #F1EFE8" }}>
-                    <div>
-                      <div style={{ fontSize: 14, color: INK, fontWeight: 500 }}>{c.title}</div>
-                      <div style={{ fontSize: 12, color: MUTED }}>{clientName(c.clientId)} {c.number ? `· ${c.number}` : ""}{c.tribunal ? ` · ${c.tribunal}` : ""}</div>
-                    </div>
-                    <Badge text={c.status} />
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 26 }}>
+              {[
+                { label: "Prazos hoje", value: dashToday.length, sub: `${dashOverdue.length} atrasado${dashOverdue.length === 1 ? "" : "s"}`, accent: A.alert },
+                { label: "Esta semana", value: dashWeek.length, sub: "tarefas e prazos", accent: A.gold },
+                { label: "Processos ativos", value: activeCases, sub: `${cases.filter((c) => c.status !== "Arquivado").length} em andamento + suspensos/encerrados`, accent: A.navy },
+                isAdmin ? { label: "A receber", value: fmtBRL(receberTotal), sub: "lançamentos em aberto", accent: A.navy } : { label: "Contatos", value: clients.length, sub: "no escritório", accent: A.navy },
+              ].map((k) => (
+                <div key={k.label} style={{ background: "#fff", border: `1px solid ${A.line}`, borderTop: `2px solid ${k.accent}`, padding: "18px 20px" }}>
+                  <div style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: A.muted, fontWeight: 600 }}>{k.label}</div>
+                  <div style={{ fontFamily: A.serif, fontSize: 38, lineHeight: 1.1, marginTop: 8, color: A.navy }}>{k.value}</div>
+                  <div style={{ fontSize: 12.5, color: A.muted, marginTop: 2 }}>{k.sub}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
+              <section style={{ flex: "1.6 1 420px", minWidth: 0, background: "#fff", border: `1px solid ${A.line}`, padding: "22px 24px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+                  <h2 style={{ fontFamily: A.serif, fontWeight: 500, fontSize: 24, margin: 0, color: A.ink }}>Prazos e tarefas</h2>
+                  <button onClick={() => goToTab("deadlines")} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, color: A.gold, fontWeight: 600, fontFamily: "inherit" }}>Ver todos</button>
+                </div>
+                {[
+                  { label: "Atrasado", color: A.alert, bg: "#FBE3DC", items: dashOverdue.slice(0, 5) },
+                  { label: "Hoje", color: "#8a6d1f", bg: "#FBEFD2", items: dashToday.slice(0, 6) },
+                  { label: "Esta semana", color: A.navy, bg: "#E7ECF1", items: dashWeek.slice(0, 6) },
+                ].filter((g) => g.items.length).map((g) => (
+                  <div key={g.label}>
+                    <div style={{ display: "inline-block", margin: "16px 0 4px", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600, padding: "3px 9px", borderRadius: 2, color: g.color, background: g.bg }}>{g.label}</div>
+                    {g.items.map((t) => (
+                      <div key={t.id} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderTop: `1px solid ${A.hair}` }}>
+                        <button aria-label="Concluir tarefa" onClick={() => toggleTask(t.id)} style={{ flex: "0 0 18px", height: 18, border: "1.5px solid #9AA8B5", borderRadius: 3, background: "#fff", cursor: "pointer", marginTop: 2, padding: 0 }} />
+                        <div style={{ flex: 1, minWidth: 0, cursor: t.caseId ? "pointer" : "default" }} onClick={() => t.caseId && openCase(t.caseId)}>
+                          <div style={{ fontWeight: 500, color: A.ink }}>{t.title}</div>
+                          {caseTitleOf(t.caseId) && <div style={{ fontSize: 12.5, color: A.muted }}>{caseTitleOf(t.caseId)}</div>}
+                        </div>
+                        <div style={{ fontSize: 12.5, color: A.muted, whiteSpace: "nowrap" }}>{dueLabel(t.dueDate)}</div>
+                      </div>
+                    ))}
                   </div>
                 ))}
-              </div>
-              <div style={{ flex: "1 1 260px", background: "#fff", border: "1px solid #EAE7DC", borderRadius: 10, padding: 20 }}>
-                <h3 style={{ fontFamily: "Georgia, serif", fontSize: 15, color: NAVY, margin: "0 0 14px" }}>Próximos compromissos</h3>
-                {upcomingAppts.length === 0 && <p style={{ fontSize: 13, color: MUTED }}>Nenhum compromisso futuro.</p>}
-                {upcomingAppts.map((a) => (
-                  <div key={a.id} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: "1px solid #F1EFE8" }}>
-                    <div style={{ background: NAVY, color: "#EDE6D8", borderRadius: 6, padding: "4px 8px", fontSize: 10, textAlign: "center", minWidth: 40 }}>{fmtDate(a.date).split(" de ")[0]}</div>
-                    <div>
-                      <div style={{ fontSize: 13.5, color: INK }}>{a.title}</div>
-                      <div style={{ fontSize: 11.5, color: MUTED }}>{a.time || ""} {a.location ? `· ${a.location}` : ""}</div>
+                {dashOverdue.length + dashToday.length + dashWeek.length === 0 && <p style={{ fontSize: 14, color: A.muted, margin: "16px 0 0" }}>Nada pendente para os próximos 7 dias.</p>}
+              </section>
+
+              <div style={{ flex: "1 1 300px", minWidth: 0, display: "flex", flexDirection: "column", gap: 20 }}>
+                <section style={{ background: A.navy, color: "#F1F3F4", padding: "22px 24px" }}>
+                  <div style={{ fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "#C9A96A", fontWeight: 600 }}>Agenda</div>
+                  <h2 style={{ fontFamily: A.serif, fontWeight: 500, fontSize: 24, margin: "8px 0 12px" }}>Próximos compromissos</h2>
+                  {upcomingAppts.length === 0 && <p style={{ fontSize: 13.5, color: "#A9B7C4", margin: 0 }}>Nenhum compromisso futuro.</p>}
+                  {upcomingAppts.slice(0, 4).map((a) => (
+                    <div key={a.id} style={{ display: "flex", gap: 14, padding: "11px 0", borderTop: "1px solid rgba(255,255,255,.14)" }}>
+                      <div style={{ flex: "0 0 52px", fontFamily: A.serif, fontSize: 22, lineHeight: 1.1, color: "#C9A96A" }}>{dayOf(a.date)}<div style={{ fontFamily: A.sans, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#A9B7C4" }}>{monthOf(a.date)}</div></div>
+                      <div><div style={{ fontWeight: 500 }}>{a.title}</div><div style={{ fontSize: 12.5, color: "#A9B7C4" }}>{[a.time, a.location].filter(Boolean).join(" · ")}</div></div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </section>
+                <section style={{ background: "#fff", border: `1px solid ${A.line}`, padding: "22px 24px" }}>
+                  <h2 style={{ fontFamily: A.serif, fontWeight: 500, fontSize: 24, margin: "0 0 6px", color: A.ink }}>Movimentações recentes</h2>
+                  {recentEvents.length === 0 && <p style={{ fontSize: 13.5, color: A.muted }}>Nenhuma movimentação registrada.</p>}
+                  {recentEvents.map((e) => (
+                    <div key={e.id} onClick={() => openCase(e.caseId)} style={{ padding: "11px 0", borderTop: `1px solid ${A.hair}`, cursor: "pointer" }}>
+                      <div style={{ fontWeight: 500, color: A.ink }}>{e.description}</div>
+                      <div style={{ fontSize: 12.5, color: A.muted }}>{[caseTitleOf(e.caseId), `${dayOf(e.date)}/${e.date.slice(5, 7)}`].filter(Boolean).join(" · ")}</div>
+                    </div>
+                  ))}
+                </section>
               </div>
             </div>
           </>
@@ -5474,16 +5550,26 @@ function RSACApp({ onBackToSite }) {
         )}
 
         {tab === "cases" && (
-          <ListPage title="Casos" subtitle="Processos e casos em andamento, agrupados por cliente." onAdd={() => { setEditingCase(null); setModal("case"); }}>
+          <ListPage title="Casos" subtitle={casesView === "arquivados" ? "Casos arquivados — histórico preservado, agrupados por cliente." : "Processos e casos em andamento, agrupados por cliente."} onAdd={() => { setEditingCase(null); setModal("case"); }}>
+              <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+                {[{ id: "ativos", label: "Em andamento", n: cases.filter((c) => c.status !== "Arquivado").length }, { id: "arquivados", label: "Arquivados", n: cases.filter((c) => c.status === "Arquivado").length }].map((v) => (
+                  <button key={v.id} onClick={() => { setCasesView(v.id); setExpandedCaseClient(null); }} style={{
+                    padding: "7px 14px", borderRadius: 99, border: `1px solid ${casesView === v.id ? A.navy : A.line}`, cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "inherit",
+                    background: casesView === v.id ? A.navy : "#fff", color: casesView === v.id ? "#F1F3F4" : A.muted,
+                  }}>{v.label} · {v.n}</button>
+                ))}
+              </div>
+              {search.trim() && <div style={{ fontSize: 13, color: A.muted, marginBottom: 12 }}>Filtrando por “{search.trim()}” <button onClick={() => setSearch("")} style={{ background: "none", border: "none", color: A.gold, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>limpar ✕</button></div>}
               {(() => {
                 const byClient = {};
-                cases.forEach((c) => { (byClient[c.clientId || "sem-cliente"] = byClient[c.clientId || "sem-cliente"] || []).push(c); });
+                const q = (search || "").trim().toLowerCase();
+                cases.filter((c) => (casesView === "arquivados") === (c.status === "Arquivado")).filter((c) => !q || [c.title, c.number, c.tribunal, c.area, clientName(c.clientId)].filter(Boolean).some((f) => String(f).toLowerCase().includes(q))).forEach((c) => { (byClient[c.clientId || "sem-cliente"] = byClient[c.clientId || "sem-cliente"] || []).push(c); });
                 const clientIds = Object.keys(byClient);
-                if (clientIds.length === 0) return <Empty text="Nenhum caso cadastrado. Adicione o primeiro." />;
+                if (clientIds.length === 0) return <Empty text={casesView === "arquivados" ? "Nenhum caso arquivado." : q ? "Nenhum caso encontrado." : "Nenhum caso cadastrado. Adicione o primeiro."} />;
                 return clientIds.map((cid) => {
                   const items = byClient[cid];
                   const label = cid === "sem-cliente" ? "Sem cliente vinculado" : clientName(cid);
-                  const expanded = expandedCaseClient === cid;
+                  const expanded = expandedCaseClient === cid || !!q;
                   return (
                     <div key={cid} style={{ marginBottom: 8 }}>
                       <div onClick={() => setExpandedCaseClient(expanded ? null : cid)} style={{
@@ -5512,7 +5598,7 @@ function RSACApp({ onBackToSite }) {
         )}
 
         {tab === "deadlines" && (
-          <DeadlinesTab tasks={tasks} cases={cases} clients={clients}
+          <DeadlinesTab tasks={tasks.filter((t) => !t.caseId || cases.find((c) => c.id === t.caseId)?.status !== "Arquivado")} cases={cases} clients={clients}
             onToggle={toggleTask} onDeleteTask={(id) => removeRow("tasks", id)}
             onEditTask={(t) => { setEditingTask(t); setFolderCaseId(t.caseId); setModal("task"); }}
             onOpenCase={openCase}
