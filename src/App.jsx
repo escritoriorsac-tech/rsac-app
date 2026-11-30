@@ -1876,23 +1876,6 @@ function MobileMoreSheet({ role, onNavigate, onClose, userEmail, onSignOut }) {
 }
 
 function MobileCasosScreen({ cases, tasks, search, onSearchChange, onOpenCase }) {
-  const NAV_GROUPS = [
-    { group: "Trabalho", items: [
-      { id: "dashboard", label: "Painel" },
-      { id: "cases", label: "Processos", badge: activeCases ? String(activeCases) : "" },
-      { id: "deadlines", label: "Prazos", badge: (dashOverdue.length + dashToday.length) ? String(dashOverdue.length + dashToday.length) : "", alert: true },
-      { id: "calendar", label: "Agenda" },
-      { id: "tasks", label: "Tarefas" },
-    ] },
-    { group: "Clientes", items: [
-      { id: "clients", label: "Contatos" },
-      { id: "intake", label: "Cadastros pendentes" },
-    ] },
-    ...(isAdmin ? [
-      { group: "Gestão", items: [{ id: "finance", label: "Financeiro" }, { id: "contracts", label: "Contratos" }, { id: "quotes", label: "Orçamentos" }] },
-      { group: "Administração", items: [{ id: "newsletter", label: "Newsletter" }, { id: "team", label: "Equipe" }] },
-    ] : []),
-  ];
   const activeCasesList = cases
     .filter((c) => c.status === "Ativo")
     .map((c) => ({ ...c, deadline: caseDeadlineInfo(c, tasks) }))
@@ -5062,6 +5045,23 @@ function RSACApp({ onBackToSite }) {
     { id: "cases", label: "Todos os casos", icon: Briefcase },
     { id: "intake", label: "Cadastros pendentes", icon: CheckSquare },
     ...(role === "admin" ? [{ id: "newsletter", label: "Newsletter", icon: Mail }, { id: "team", label: "Equipe", icon: UserCog }] : []),
+  ];
+  const NAV_GROUPS = [
+    { group: "Trabalho", items: [
+      { id: "dashboard", label: "Painel" },
+      { id: "cases", label: "Processos", badge: activeCases ? String(activeCases) : "" },
+      { id: "deadlines", label: "Prazos", badge: (dashOverdue.length + dashToday.length) ? String(dashOverdue.length + dashToday.length) : "", alert: true },
+      { id: "calendar", label: "Agenda" },
+      { id: "tasks", label: "Tarefas" },
+    ] },
+    { group: "Clientes", items: [
+      { id: "clients", label: "Contatos" },
+      { id: "intake", label: "Cadastros pendentes" },
+    ] },
+    ...(isAdmin ? [
+      { group: "Gestão", items: [{ id: "finance", label: "Financeiro" }, { id: "contracts", label: "Contratos" }, { id: "quotes", label: "Orçamentos" }] },
+      { group: "Administração", items: [{ id: "newsletter", label: "Newsletter" }, { id: "team", label: "Equipe" }] },
+    ] : []),
   ];
   const activeCasesList = cases
     .filter((c) => c.status === "Ativo")
