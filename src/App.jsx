@@ -4596,7 +4596,12 @@ function IntakeForm() {
 
 function ClientPortalView({ data, onExit }) {
   const [viewCaseId, setViewCaseId] = useState(null);
-  const { client, cases, events, documents } = data;
+  // Trava de segurança: mostra só o que pertence ao cliente do código, mesmo que o servidor mande mais.
+  const client = data.client;
+  const cases = (data.cases || []).filter((c) => (c.client_id ?? c.clientId) === client.id);
+  const ownIds = new Set(cases.map((c) => c.id));
+  const events = (data.events || []).filter((e) => ownIds.has(e.case_id ?? e.caseId));
+  const documents = (data.documents || []).filter((d) => ownIds.has(d.case_id ?? d.caseId));
   const viewingCase = cases.find((c) => c.id === viewCaseId);
 
   return (
